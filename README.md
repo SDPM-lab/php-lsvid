@@ -1,5 +1,7 @@
 # php-lsvid
 
+**English** | [繁體中文](./README_CN.md)
+
 **Nested LSVID (Lightweight SVID) chains for SPIFFE workload identity** — sign,
 extend, and validate self-contained nested JWS tokens that carry an end-to-end
 cryptographic identity chain across service hops.
