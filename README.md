@@ -30,6 +30,7 @@ Gateway  mints  L0 (iss=gateway,  aud=worker)
 
 - [Install](#install)
 - [Requirements](#requirements)
+- [Project layout](#project-layout)
 - [Core components](#core-components)
 - [Quick start](#quick-start)
 - [SVID readers](#svid-readers)
@@ -45,8 +46,21 @@ Gateway  mints  L0 (iss=gateway,  aud=worker)
 
 ## Install
 
+The package is not published on Packagist, so add this repository as a VCS
+repository in your project's `composer.json` first:
+
+```json
+{
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/SDPM-lab/php-lsvid.git" }
+    ]
+}
+```
+
+Then require it (the latest tag is `v1.0.0`):
+
 ```bash
-composer require sdpm-lab/php-lsvid
+composer require sdpm-lab/php-lsvid:^1.0
 ```
 
 ## Requirements
@@ -59,6 +73,19 @@ composer require sdpm-lab/php-lsvid
 
 Optional (only for the PSR-15 middleware): `psr/http-server-middleware`,
 `psr/http-message`, `psr/http-factory`.
+
+Optional (only for `WorkloadSvidReader`): the OpenSwoole extension and a SPIFFE
+Workload API client that provides `Spiffe\SpiffeWorkloadAPIClient` (for example
+`sdpmlab/php-spiffe`). Neither is declared in this package's `composer.json`.
+`FileSvidReader` and a custom `SvidReader` need neither.
+
+## Project layout
+
+```
+src/LSVID/                 # SDPMlab\LSVID\ — signer, validator, token, readers, replay cache, context
+src/LSVID/Middleware/      # SDPMlab\LSVID\Middleware\LSVIDMiddleware (PSR-15)
+tests/LSVID/               # PHPUnit suite
+```
 
 ---
 
@@ -276,6 +303,9 @@ A missing header yields `401` (when `required`), and a validation failure yields
   every level must begin with `spiffe://{trustDomain}/`.
 - **Temporal checks.** `iat`/`exp`/`nbf` are enforced with a configurable
   `clockSkewSeconds` (default 30s); `requireNbf` makes `nbf` mandatory.
+- **Audience on every level.** `aud` is always checked on the outermost level
+  when `expectedAudience` is given; `requireAudienceOnAllLevels` makes `aud`
+  mandatory on every level of the chain as well.
 - **Bounded parsing.** `LSVID::parse()` caps nesting depth (default 16) so a
   malformed or malicious token cannot exhaust the stack.
 
